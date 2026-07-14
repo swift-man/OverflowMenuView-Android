@@ -1,0 +1,52 @@
+version: 1
+
+review:
+  include:
+    - "**/*.kt"
+    - "**/*.kts"
+    - "**/*.md"
+    - "**/*.yml"
+    - "**/*.yaml"
+    - "**/AndroidManifest.xml"
+    - "gradle/libs.versions.toml"
+    - "VERSION.txt"
+    - "LICENSE"
+
+  exclude:
+    # Dependency caches, local IDE state, and build output
+    - ".gradle/**"
+    - ".kotlin/**"
+    - ".idea/**"
+    - "**/build/**"
+    - "docs/**"
+
+    # Generated and binary files
+    - "**/generated/**"
+    - "**/Generated/**"
+    - "gradle/wrapper/gradle-wrapper.jar"
+    - "**/*.apk"
+    - "**/*.aab"
+    - "**/*.aar"
+    - "**/*.class"
+
+    # Resources that do not benefit from text review
+    - "**/*.png"
+    - "**/*.jpg"
+    - "**/*.jpeg"
+    - "**/*.gif"
+    - "**/*.webp"
+    - "**/*.pdf"
+
+    # Generated release history
+    - "CHANGELOG.md"
+
+  always_review:
+    - ".reviewbot.yml"
+    - "AGENTS.md"
+    - ".github/workflows/**"
+    - ".gitignore"
+    - "README.md"
+    - "settings.gradle.kts"
+    - "build.gradle.kts"
+    - "gradle/libs.versions.toml"
+    - "overflow-menu/build.gradle.kts"
