@@ -1,0 +1,45 @@
+name: Deploy Dokka
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-dokka-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy-docs:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+      - uses: actions/setup-java@c1e323688fd81a25caa38c78aa6df2d33d3e20d9
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@0b6dd653ba04f4f93bf581ec31e66cbd7dcb644d
+
+      - name: Build Dokka
+        run: ./gradlew :overflow-menu:dokkaGeneratePublicationHtml
+
+      - name: Verify Dokka output
+        run: test -f ./overflow-menu/build/dokka/html/index.html
+
+      - name: Preserve custom-domain routing
+        run: touch ./overflow-menu/build/dokka/html/.nojekyll
+
+      - name: Deploy to swift-man/docs
+        uses: peaceiris/actions-gh-pages@329bcc8f12caed2cefe5a5b80781499a6f3b361b
+        with:
+          deploy_key: ${{ secrets.DOCS_DEPLOY_KEY }}
+          external_repository: swift-man/docs
+          publish_branch: main
+          publish_dir: ./overflow-menu/build/dokka/html
+          destination_dir: OverflowMenuView-Android
+          keep_files: true
+          commit_message: "Deploy OverflowMenuUI Android Dokka from ${{ github.repository }}@${{ github.sha }}"
